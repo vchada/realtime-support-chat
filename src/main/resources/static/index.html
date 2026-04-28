@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Realtime Support Chat</title>
+<style>body{font-family:Arial,sans-serif;background:#f6f6fb;margin:0}main{max-width:900px;margin:auto;padding:32px}section{background:white;border:1px solid #ddd;border-radius:8px;padding:16px;margin:12px 0}input,button{padding:10px;margin:5px}button{background:#6d28d9;color:white;border:0;border-radius:6px}.msg{padding:8px;border-bottom:1px solid #eee}</style></head>
+<body><main><h1>Realtime Support Chat</h1><section><input id="customerName" placeholder="Customer name"><button onclick="start()">Start Conversation</button><select id="conversation"></select></section><section><input id="sender" placeholder="Sender" value="customer"><input id="body" placeholder="Message"><button onclick="send()">Send</button><div id="messages"></div></section></main>
+<script>
+async function api(u,o){const r=await fetch(u,o);return r.json()}async function load(){const c=await api('/api/conversations');conversation.innerHTML=c.map(x=>`<option value="${x.id}">${x.customerName} - ${x.status}</option>`).join('');const m=await api('/api/messages');messages.innerHTML=m.map(x=>`<div class="msg"><b>${x.sender}</b>: ${x.body}</div>`).join('')}async function start(){await api('/api/conversations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName:customerName.value})});customerName.value='';load()}async function send(){await api('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({conversationId:conversation.value,sender:sender.value,body:body.value})});body.value='';load()}load();
+</script></body></html>
